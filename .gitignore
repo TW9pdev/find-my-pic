@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+signature.*
+*.jks
+*.keystore
+*.apk
+# Fabriqué par modele/preparer.py : trop lourd pour le dépôt.
+/telephone/app/modele/
+# Privé
+/maison/
+/maquettes/
+/Find Meme/

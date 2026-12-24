@@ -1,0 +1,13 @@
+Find Meme utilise ces composants :
+
+SigLIP 2 (base, patch16, 224), de Google. Licence Apache 2.0.
+Conversion ONNX par onnx-community (Hugging Face). Modifié pour cette app : vocabulaire réduit aux écritures latines et aux emoji, table des mots compressée sur 8 bits, variante de calcul en entiers.
+
+ONNX Runtime 1.32.0, de Microsoft. Licence MIT. Son envoi de statistiques à Microsoft est retiré de cette app.
+
+ML Kit, reconnaissance de texte 16.0.1, de Google. Composant propriétaire, soumis aux conditions d'utilisation de ML Kit : https://developers.google.com/ml-kit/terms
+Il fonctionne dans le téléphone. Les services qu'il contient pour envoyer des statistiques à Google sont retirés de cette app.
+
+Bibliothèques Android (AndroidX, Google Play services, Firebase components) dont ML Kit a besoin, de Google : licence Apache 2.0 ou Android Software Development Kit License selon le composant.
+
+Les textes complets des licences sont dans `telephone/app/src/main/assets/licences.txt`, et dans l'app : Réglages, À propos et licences.
