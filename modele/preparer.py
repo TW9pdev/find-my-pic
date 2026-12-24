@@ -1,9 +1,9 @@
-"""Fabrique les fichiers du modèle embarqué à partir de SigLIP 2 (Google, licence Apache 2.0).
-Usage : python preparer.py dossier_source dossier_sortie
-Source : onnx-community/siglip2-base-patch16-224-ONNX, révision dedd1e35000301332db9d8d769b3c0f9d5af72ad
+"""Builds the embedded model files from SigLIP 2 (Google, Apache 2.0 licence).
+Usage: python preparer.py source_folder output_folder
+Source: onnx-community/siglip2-base-patch16-224-ONNX, revision dedd1e35000301332db9d8d769b3c0f9d5af72ad
   vision_model_q4.onnx, text_model_q4.onnx, tokenizer.json
-Sortie : image.onnx, texte.onnx + texte.bin (table des mots, lue directement sur le disque), mots.bin (découpage du texte)
-Seuls les mots en écriture latine, les symboles et les emoji sont gardés."""
+Output: image.onnx, texte.onnx + texte.bin (word table, read straight from disk), mots.bin (tokenizer)
+Only words in Latin script, symbols and emoji are kept."""
 import json, re, shutil, struct, sys
 import numpy as np, onnx
 from onnx import helper as h, numpy_helper as n, TensorProto as T
@@ -19,7 +19,7 @@ for rang, (a, b) in enumerate(t["model"]["merges"]):
     x, y, z = (new.get(voc.get(v)) for v in (a, b, a + b))
     if None not in (x, y, z): M.append((x << 20 | y, rang, z))
 M.sort(); U = sorted((ord(s), new[i]) for s, i in voc.items() if len(s) == 1 and i in new); O = [new.get(voc.get(f"<0x{b:02X}>"), 3) for b in range(256)]
-with open(f"{D}/mots.bin", "wb") as f:   # petit-boutiste : tailles, octets, caractères seuls, puis fusions triées
+with open(f"{D}/mots.bin", "wb") as f:   # little-endian: sizes, bytes, single characters, then sorted merges
     f.write(struct.pack("<II", len(U), len(M)) + np.array(O, "<i4").tobytes() + np.array([u[0] for u in U], "<i4").tobytes() + np.array([u[1] for u in U], "<i4").tobytes())
     f.write(np.array([m[0] for m in M], "<i8").tobytes() + np.array([m[1] for m in M], "<i4").tobytes() + np.array([m[2] for m in M], "<i4").tobytes())
 m = onnx.load(f"{S}/text_model_q4.onnx"); g = m.graph
@@ -32,4 +32,4 @@ Q.tofile(f"{D}/texte.bin"); g.initializer.extend([e, n.from_array(s.astype(np.fl
 k = list(g.node).index(G); ids, out = G.input[1], G.output[0]; g.node.remove(G)
 for j, x in enumerate([h.make_node("Gather", ["mots_i8", ids], ["m_i8"], axis=0), h.make_node("Cast", ["m_i8"], ["m_f"], to=T.FLOAT), h.make_node("Gather", ["mots_e", ids], ["m_e"], axis=0), h.make_node("Mul", ["m_f", "m_e"], [out])]): g.node.insert(k + j, x)
 open(f"{D}/texte.onnx", "wb").write(m.SerializeToString()); shutil.copy(f"{S}/vision_model_q4.onnx", f"{D}/image.onnx")
-print(len(old), "mots,", len(M), "fusions")
+print(len(old), "words,", len(M), "merges")

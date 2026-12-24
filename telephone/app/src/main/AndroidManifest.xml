@@ -14,9 +14,9 @@
         </activity>
         <service android:name=".ServiceAnalyse" android:exported="false" android:foregroundServiceType="dataSync|mediaProcessing" />
         <service android:name=".Veille" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
-        <!-- Statistiques qu'ONNX Runtime enverrait à Microsoft : retirées. -->
+        <!-- Statistics that ONNX Runtime would send to Microsoft: removed. -->
         <provider android:name="ai.onnxruntime.TelemetryInitializer" android:authorities="${applicationId}.onnxruntime_telemetry_initializer" tools:node="remove" />
-        <!-- Statistiques que la bibliothèque de lecture de texte enverrait à Google : retirées. -->
+        <!-- Statistics that the text recognition library would send to Google: removed. -->
         <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
         <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" tools:node="remove" />
         <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" tools:node="remove" />

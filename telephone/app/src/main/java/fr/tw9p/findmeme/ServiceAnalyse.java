@@ -5,7 +5,7 @@ import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.os.*;
 
-/** Garde l'app en vie pendant la première analyse, avec une notification d'avancement. S'arrête dès que c'est fini. */
+/** Keeps the app alive during the first analysis, with a progress notification. Stops as soon as it is done. */
 public final class ServiceAnalyse extends Service implements Moteur.Suivi {
     private Moteur m;
     static void lancer(Context c) { try { c.startForegroundService(new Intent(c, ServiceAnalyse.class)); } catch (RuntimeException e) { Moteur.de(c).analyser(); } }
@@ -21,7 +21,7 @@ public final class ServiceAnalyse extends Service implements Moteur.Suivi {
     }
     private long dernier;
     @Override public void change() { if (!m.analyse) { stopSelf(); return; } long t = SystemClock.elapsedRealtime(); if (t - dernier > 1500) { dernier = t; getSystemService(NotificationManager.class).notify(1, avis()); } }
-    /** Android limite la durée par jour : l'analyse reprendra à la prochaine ouverture. */
+    /** Android limits the daily duration: the analysis resumes the next time the app opens. */
     @Override public void onTimeout(int id, int type) { m.arreter(); stopSelf(); }
     @Override public void onDestroy() { m.suivis.remove(this); super.onDestroy(); }
 }

@@ -1,60 +1,60 @@
-<p align="center"><img src="images/logo.svg" width="112" alt="Logo de Find Meme : une loupe sur la seule tête orange d'une foule grise"></p>
+<p align="center"><img src="images/logo.svg" width="112" alt="Find Meme logo: a magnifying glass over the only orange face in a grey crowd"></p>
 <h1 align="center">Find Meme</h1>
-<p align="center">Retrouve une image de ta galerie en la décrivant. Sans Internet.</p>
+<p align="center">Find a picture in your Android gallery by describing it. No Internet needed.</p>
 
-<p align="center"><img src="images/recherche.webp" width="270" alt="Recherche « maison en feu » : la bonne image sort en premier"> <img src="images/image.webp" width="270" alt="L'image ouverte, avec ce qui a compté pour la trouver"></p>
+<p align="center"><img src="images/recherche.webp" width="270" alt="Search for “maison en feu” (house on fire): the right picture comes first"> <img src="images/image.webp" width="270" alt="The opened picture, with what counted to find it"></p>
 
-*Find Meme is an offline Android app that finds a picture in your gallery from a description: what it shows, the text written on it, its colours. The interface is in French.*
+> **The app's interface is in French for now**, and it was tuned and tested with French descriptions.
 
-## Ce que l'app sait faire
+## What it can do
 
-- **La scène** : « chien dans une pièce en feu », « homme qui montre un papillon ».
-- **Le texte écrit sur l'image**, même avec des fautes de lecture ou sans accents. Entre guillemets, le texte devient obligatoire.
-- **Les couleurs** : « voiture rouge », « fond jaune ».
-- **Pourquoi une image sort** : chaque résultat dit ce qui a compté.
+- **Scene**: “chien dans une pièce en feu” (dog in a burning room), “homme qui montre un papillon” (man pointing at a butterfly).
+- **Text on the picture**, even with reading errors or missing accents. Put it in quotes to make it mandatory.
+- **Colours**: “voiture rouge” (red car), “fond jaune” (yellow background).
+- **Why a picture shows up**: every result says what counted.
 
-Au premier lancement, l'app regarde toute ta galerie. La recherche par scène et par couleur est prête en premier ; les textes sont lus ensuite, pendant que tu cherches. Les nouvelles images sont ajoutées toutes seules.
+On first launch, the app goes through your whole gallery. Search by scene and colour is ready first; text is read afterwards, while you search. New pictures are added on their own.
 
-## Tes images restent chez toi
+## Your pictures stay with you
 
-- L'app **n'a pas la permission Internet** : Android bloque toute connexion. Tu peux le vérifier dans les informations de l'application.
-- Pas de compte, pas de publicité, pas de statistiques. Celles que deux bibliothèques contiennent (ML Kit et ONNX Runtime) sont retirées en plus.
-- L'app garde dans son espace privé une suite de nombres qui résume chaque image, ses couleurs et le texte lu dessus. Ce contenu n'est pas chiffré par l'app et n'est pas sauvegardé ailleurs. Il disparaît quand tu la désinstalles.
+- The app **does not have the Internet permission**: Android blocks every connection. You can check this in the app's info page.
+- No account, no ads, no statistics. The ones built into two libraries (ML Kit and ONNX Runtime) are removed as well.
+- In its private storage, the app keeps a series of numbers that sums up each picture, its colours and the text read on it. The app does not encrypt this data, and it is not backed up anywhere. It goes away when you uninstall the app.
 
-| Permission | Pourquoi |
+| Permission | Why |
 |---|---|
-| Photos et images | Lire la galerie. L'app ne modifie et ne supprime rien. |
-| Notifications | Montrer l'avancement de l'analyse. |
-| Service au premier plan, empêcher la veille | Finir l'analyse quand l'écran est éteint. |
+| Photos and images | Read the gallery. The app never changes or deletes anything. |
+| Notifications | Show the progress of the analysis. |
+| Foreground service, prevent sleep | Finish the analysis while the screen is off. |
 
-## Installer
+## Install
 
-Télécharge l'APK dans les [versions publiées](https://github.com/TW9pdev/find-meme/releases/latest), ouvre-le sur ton téléphone et autorise l'installation si Android le demande.
+Download the APK from the [latest release](https://github.com/TW9pdev/find-meme/releases/latest), open it on your phone and allow the installation if Android asks.
 
-Il faut **Android 10 ou plus récent**, un téléphone **64 bits (arm64)** et environ 1 Go libre pendant l'installation. L'APK pèse environ 330 Mo, car il contient le modèle.
+You need **Android 10 or later**, a **64-bit (arm64)** phone and about 1 GB of free space during installation. The APK is about 330 MB because it contains the model.
 
-## Limites
+## Limits
 
-- L'app reconnaît des scènes, pas des gens : elle ne retrouve pas une personne par son nom.
-- Seuls les textes en alphabet latin sont lus.
-- Sur 40 descriptions en français et 100 mèmes connus, la bonne image sort première 39 fois. C'est un petit essai maison, pas une garantie.
-- L'app a surtout été essayée sur émulateur. Les réglages affichent les temps mesurés sur ton téléphone.
+- The app recognises scenes, not people: it cannot find someone by name.
+- Only text in the Latin alphabet is read.
+- With 40 French descriptions and 100 well-known memes, the right picture came first 39 times. This is a small in-house test, not a guarantee.
+- The app has mostly been tried on an emulator. The settings page shows the timings measured on your phone.
 
-## Compiler
+## Build
 
-Il faut le SDK Android 37.2, un JDK 21 et Python 3.13.
+You need the Android SDK 37.2, a JDK 21 and Python 3.13.
 
-1. Fabrique le modèle : [modele/fabriquer.md](modele/fabriquer.md).
-2. Dans `telephone/`, lance `./gradlew assembleGithubRelease`.
+1. Build the model: see [modele/README.md](modele/README.md).
+2. In `telephone/`, run `./gradlew assembleGithubRelease`.
 
-L'APK est dans `telephone/app/build/outputs/apk/github/release/`. Pour le signer, crée `telephone/signature.properties` avec `fichier`, `alias` et `motDePasse`. Ces fichiers sont ignorés par git : ne les partage jamais.
+The APK is in `telephone/app/build/outputs/apk/github/release/`. To sign it, create `telephone/signature.properties` with `fichier` (keystore file), `alias` and `motDePasse` (password). These files are ignored by git: never share them.
 
-Les essais du cœur (découpage du texte, recherche, couleurs) sont dans `telephone/essais/EssaiCoeur.java`.
+Core tests (tokenizer, search, colours) are in `telephone/essais/EssaiCoeur.java`. File and variable names in the code are in French; comments are in English.
 
-## Comment ça marche
+## How it works
 
-[SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) transforme une image ou une phrase en 768 nombres comparables entre eux. [ONNX Runtime](https://onnxruntime.ai) le fait tourner sur le téléphone, et ML Kit lit le texte. La recherche parcourt ensuite toute la galerie en mémoire.
+[SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) turns a picture or a sentence into 768 numbers that can be compared. [ONNX Runtime](https://onnxruntime.ai) runs it on the phone, and ML Kit reads the text. Each search then scans the whole gallery in memory.
 
 ## Licence
 
-Copyright 2026 TW9pdev. Le code est sous [licence Apache 2.0](LICENSE). **ML Kit, qui lit le texte, est un composant propriétaire de Google** : l'app complète n'est donc pas entièrement libre. Détails dans [NOTICE](NOTICE).
+Copyright 2026 TW9pdev. The code is under the [Apache 2.0 licence](LICENSE). **ML Kit, which reads the text, is a proprietary Google component**, so the complete app is not entirely open source. Details in [NOTICE](NOTICE).

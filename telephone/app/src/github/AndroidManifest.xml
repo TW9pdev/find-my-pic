@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <!-- Aucun accès au réseau : les bibliothèques qui le demandent sont privées de cette permission. Android bloque alors toute connexion. -->
+    <!-- No network access: libraries that ask for this permission do not get it, so Android blocks every connection. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 </manifest>

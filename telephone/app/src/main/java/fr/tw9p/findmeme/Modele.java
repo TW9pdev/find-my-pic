@@ -8,7 +8,7 @@ import java.nio.*;
 import java.nio.channels.FileChannel;
 import java.util.*;
 
-/** SigLIP 2 sur le téléphone : une image ou une phrase donne 768 nombres comparables entre eux. */
+/** SigLIP 2 on the phone: an image or a sentence becomes 768 numbers that can be compared. */
 final class Modele {
     private static final String VERSION = "modele-1"; private static final int T = 224;
     private static final String[] FICHIERS = {"mots.bin", "texte.bin", "texte.onnx", "image.onnx"}; private static final long[] TAILLES = {8237688, 148843008, 57169155, 63267466};
@@ -17,7 +17,7 @@ final class Modele {
 
     Modele(Context c) { try { env.setTelemetry(false); } catch (OrtException e) { android.util.Log.w("FindMeme", "statistiques", e); } this.c = c; dossier = new File(c.getNoBackupFilesDir(), VERSION); calcul = c.getSharedPreferences("calcul", 0).getString("mesure", ""); }
     boolean present() { for (int i = 0; i < FICHIERS.length; i++) if (new File(dossier, FICHIERS[i]).length() != TAILLES[i]) return false; return true; }
-    /** Sort le modèle de l'APK complet, une seule fois. Une édition sans modèle garde celui déjà en place. */
+    /** Copies the model out of the full APK, once. An edition without the model keeps the one already in place. */
     void installer(Context c) throws IOException {
         dossier.mkdirs(); byte[] b = new byte[1 << 20];
         for (int i = 0; i < FICHIERS.length; i++) {
@@ -26,7 +26,7 @@ final class Modele {
             if (t.length() != TAILLES[i] || !t.renameTo(f)) throw new IOException("Copie du modèle incomplète");
         }
     }
-    /** Les cœurs rapides seulement : les petits ralentissent l'ensemble. */
+    /** Fast cores only: the small ones slow everything down. */
     static int coeurs() {
         List<Long> v = new ArrayList<>(); int n = Runtime.getRuntime().availableProcessors();
         for (int i = 0; i < n; i++) try (BufferedReader r = new BufferedReader(new FileReader("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq"))) { v.add(Long.parseLong(r.readLine().trim())); } catch (IOException | RuntimeException ignore) { }
@@ -41,7 +41,7 @@ final class Modele {
         try (DataInputStream e = new DataInputStream(c.getAssets().open("commun.bin"))) { byte[] b = new byte[commun.length * 4]; e.readFully(b); ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(commun); }
         texte = ouvrir("texte.onnx", coeurs());
     }
-    /** Le sens moyen des phrases courantes est retiré : sinon certaines images ressemblent un peu à tout et sortent partout. */
+    /** The average meaning of common sentences is subtracted: otherwise some images look a bit like everything and show up everywhere. */
     synchronized float[] phrase(String s) throws Exception {
         preparerTexte(); long t = System.nanoTime();
         try (OnnxTensor e = OnnxTensor.createTensor(env, LongBuffer.wrap(decoupeur.decouper(s)), new long[]{1, Decoupeur.LONG}); OrtSession.Result r = texte.run(Collections.singletonMap("input_ids", e), Collections.singleton("pooler_output"))) {
@@ -49,7 +49,7 @@ final class Modele {
         }
     }
     static final class Vue { short[] vecteur; byte[] couleurs; }
-    /** Deux façons de calculer le même modèle : en décimaux, ou en entiers. La plus rapide dépend de la puce : on les chronomètre une fois sur ce téléphone. */
+    /** Two ways to run the same model: floats or integers. The faster one depends on the chip, so both are timed once on this phone. */
     volatile String calcul;
     void preparerImage() throws Exception {
         if (image != null) return; android.content.SharedPreferences p = c.getSharedPreferences("calcul", 0); String choix = p.getString("choix", null); calcul = p.getString("mesure", "");
@@ -63,7 +63,7 @@ final class Modele {
             boolean rapide = pareil && tb < ta; image = rapide ? b : a; calcul = (rapide ? "entiers" : "décimaux") + ", " + ta / 1000000 + " / " + tb / 1000000 + " ms"; p.edit().putString("choix", rapide ? "image4.onnx" : "image.onnx").putString("mesure", calcul).apply(); (rapide ? a : b).close();
         } catch (OrtException e) { android.util.Log.w("FindMeme", "variante", e); if (b != null) b.close(); image = a; p.edit().putString("choix", "image.onnx").apply(); }
     }
-    /** Petit fichier livré avec chaque mise à jour ; il se sert des poids de image.onnx, déjà en place. */
+    /** Small file shipped with every update; it uses the weights of image.onnx, already in place. */
     private void copierRapide() throws IOException {
         java.io.ByteArrayOutputStream s = new java.io.ByteArrayOutputStream(); byte[] b = new byte[1 << 16]; try (InputStream e = c.getAssets().open("image4.onnx")) { for (int n; (n = e.read(b)) > 0; ) s.write(b, 0, n); }
         File f = new File(dossier, "image4.onnx"), t = new File(dossier, "image4.onnx.tmp"); if (f.length() == s.size()) return; try (FileOutputStream o = new FileOutputStream(t)) { s.writeTo(o); o.getFD().sync(); } if (!t.renameTo(f)) throw new IOException("Copie incomplète");
@@ -72,12 +72,12 @@ final class Modele {
         FloatBuffer f = ByteBuffer.allocateDirect(x.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer(); f.put(x); f.rewind();
         try (OnnxTensor e = OnnxTensor.createTensor(env, f, new long[]{1, 3, T, T}); OrtSession.Result r = o.run(Collections.singletonMap("pixel_values", e), Collections.singleton("pooler_output"))) { return ((float[][]) r.get(0).getValue())[0]; }
     }
-    /** Peut servir plusieurs images à la fois, après preparerImage. */
+    /** Can handle several images at once, after preparerImage. */
     Vue voir(Bitmap b) throws OrtException {
         int l = b.getWidth(), h = b.getHeight(); int[] px = new int[l * h]; b.getPixels(px, 0, l, 0, 0, l, h);
         float[] p = Pixels.reduire(px, l, h, T); Vue v = new Vue(); v.couleurs = Pixels.couleurs(p, T); for (int i = 0; i < p.length; i++) p[i] = p[i] / 127.5f - 1;
         float[] o = passe(image, p); float m = 1e-9f; for (float x : o) m = Math.max(m, Math.abs(x)); v.vecteur = new short[o.length]; for (int i = 0; i < o.length; i++) v.vecteur[i] = (short) Math.round(o[i] / m * 32767); return v;
     }
-    /** Rend la mémoire de l'encodeur d'images quand il n'y a plus rien à analyser. */
+    /** Frees the image encoder's memory when there is nothing left to analyse. */
     void lacherImage() { if (image != null) try { image.close(); } catch (OrtException ignore) { } image = null; }
 }

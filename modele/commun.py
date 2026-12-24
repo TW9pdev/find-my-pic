@@ -1,5 +1,5 @@
-"""Sens moyen de phrases courantes, retiré de chaque recherche : sans lui, certaines images ressemblent un peu à tout et sortent partout.
-Usage : python commun.py dossier_source dossier_modele sortie/commun.bin   (dossier_modele = résultat de preparer.py)"""
+"""Average meaning of common sentences, subtracted from every search: without it, some images look a bit like everything and show up everywhere.
+Usage: python commun.py source_folder model_folder output/commun.bin   (model_folder = output of preparer.py)"""
 import json, os, sys, numpy as np, onnxruntime as ort
 from tokenizers import Tokenizer
 sys.path.insert(0, os.path.dirname(__file__)); src, mod, sortie = sys.argv[1:4]

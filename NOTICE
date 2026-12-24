@@ -1,13 +1,13 @@
-Find Meme utilise ces composants :
+Find Meme uses these components:
 
-SigLIP 2 (base, patch16, 224), de Google. Licence Apache 2.0.
-Conversion ONNX par onnx-community (Hugging Face). Modifié pour cette app : vocabulaire réduit aux écritures latines et aux emoji, table des mots compressée sur 8 bits, variante de calcul en entiers.
+SigLIP 2 (base, patch16, 224), by Google. Apache 2.0 licence.
+ONNX conversion by onnx-community (Hugging Face). Modified for this app: vocabulary reduced to Latin scripts and emoji, word table compressed to 8 bits, integer variant of the image model.
 
-ONNX Runtime 1.32.0, de Microsoft. Licence MIT. Son envoi de statistiques à Microsoft est retiré de cette app.
+ONNX Runtime 1.32.0, by Microsoft. MIT licence. Its reporting of statistics to Microsoft is removed from this app.
 
-ML Kit, reconnaissance de texte 16.0.1, de Google. Composant propriétaire, soumis aux conditions d'utilisation de ML Kit : https://developers.google.com/ml-kit/terms
-Il fonctionne dans le téléphone. Les services qu'il contient pour envoyer des statistiques à Google sont retirés de cette app.
+ML Kit text recognition 16.0.1, by Google. Proprietary component, subject to the ML Kit terms: https://developers.google.com/ml-kit/terms
+It runs on the phone. The services it contains to send statistics to Google are removed from this app.
 
-Bibliothèques Android (AndroidX, Google Play services, Firebase components) dont ML Kit a besoin, de Google : licence Apache 2.0 ou Android Software Development Kit License selon le composant.
+Android libraries needed by ML Kit (AndroidX, Google Play services, Firebase components), by Google: Apache 2.0 licence or Android Software Development Kit License, depending on the component.
 
-Les textes complets des licences sont dans `telephone/app/src/main/assets/licences.txt`, et dans l'app : Réglages, À propos et licences.
+The full licence texts are in `telephone/app/src/main/assets/licences.txt`, and in the app: Réglages (settings), À propos et licences (about and licences).

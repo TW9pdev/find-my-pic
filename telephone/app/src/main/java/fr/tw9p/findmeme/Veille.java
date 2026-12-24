@@ -4,7 +4,7 @@ import android.app.job.*;
 import android.content.*;
 import android.provider.MediaStore;
 
-/** Réveillée par Android quand une image arrive dans la galerie : l'index est à jour avant même d'ouvrir l'app. */
+/** Woken by Android when an image arrives in the gallery: the index is up to date before the app is even opened. */
 public final class Veille extends JobService implements Moteur.Suivi {
     private JobParameters p;
     static void poser(Context c) {

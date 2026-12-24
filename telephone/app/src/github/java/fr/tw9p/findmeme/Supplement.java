@@ -2,7 +2,7 @@ package fr.tw9p.findmeme;
 
 import android.widget.*;
 
-/** Emplacements prévus pour une édition particulière de l'app. Dans celle-ci, ils restent vides. */
+/** Slots for a custom edition of the app. They stay empty in this one. */
 final class Supplement {
     Supplement(MainActivity a) { }
     void demarrer() { }

@@ -4,7 +4,7 @@ import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Découpe une phrase en numéros de mots pour l'encodeur de texte (BPE de Gemma, réduit à l'écriture latine). */
+/** Splits a sentence into token ids for the text encoder (Gemma's BPE, reduced to Latin script). */
 final class Decoupeur {
     static final int LONG = 64;
     private final int[] octets = new int[256]; private final Map<Integer, Integer> seuls;
@@ -16,7 +16,7 @@ final class Decoupeur {
         b.position(b.position() + (256 + 2 * n) * 4); cles = new long[m]; b.asLongBuffer().get(cles); b.position(b.position() + m * 8);
         i = b.asIntBuffer(); rangs = new int[m]; donne = new int[m]; i.get(rangs); i.get(donne);
     }
-    /** Toujours 64 numéros : les mots, la fin (1), puis du vide (0). */
+    /** Always 64 ids: the tokens, the end (1), then padding (0). */
     long[] decouper(String s) {
         s = s.toLowerCase(Locale.ROOT).replace(' ', '▁'); int[] t = new int[s.length() * 4 + 4]; int n = 0;
         for (int i = 0; i < s.length(); ) {

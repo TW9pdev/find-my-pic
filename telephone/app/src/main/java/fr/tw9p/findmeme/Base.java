@@ -7,13 +7,13 @@ import java.nio.ByteBuffer;
 import java.nio.ShortBuffer;
 import java.util.*;
 
-/** Ce que l'app sait de chaque image, gardé sur le téléphone. Une image illisible est notée sans vecteur, pour ne pas la réessayer sans fin. */
+/** What the app knows about each image, kept on the phone. An unreadable image is stored without a vector, so it is not retried forever. */
 final class Base extends SQLiteOpenHelper {
     interface Chaque { void image(long id, String texte, short[] vec, byte[] coul); }
     Base(Context c) { super(c, new java.io.File(c.getNoBackupFilesDir(), "images.db").getPath(), null, 2); setWriteAheadLoggingEnabled(true); }
     @Override public void onCreate(SQLiteDatabase d) { d.execSQL("CREATE TABLE image(id INTEGER PRIMARY KEY, modif INTEGER NOT NULL, texte TEXT NOT NULL, vec BLOB, coul BLOB, lu INTEGER NOT NULL DEFAULT 1)"); }
     @Override public void onUpgrade(SQLiteDatabase d, int a, int b) { if (a < 2) d.execSQL("ALTER TABLE image ADD COLUMN lu INTEGER NOT NULL DEFAULT 1"); }
-    /** Images déjà vues dont le texte reste à lire. */
+    /** Images already seen whose text has not been read yet. */
     List<Long> aLire() { List<Long> r = new ArrayList<>(); try (Cursor c = getReadableDatabase().rawQuery("SELECT id FROM image WHERE lu = 0", null)) { while (c.moveToNext()) r.add(c.getLong(0)); } return r; }
     void ecrire(long id, String texte) { ContentValues v = new ContentValues(); v.put("texte", texte); v.put("lu", 1); getWritableDatabase().update("image", v, "id=" + id, null); }
     Map<Long, Long> connues() { Map<Long, Long> r = new HashMap<>(); try (Cursor c = getReadableDatabase().rawQuery("SELECT id, modif FROM image", null)) { while (c.moveToNext()) r.put(c.getLong(0), c.getLong(1)); } return r; }

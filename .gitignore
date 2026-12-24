@@ -5,9 +5,9 @@ signature.*
 *.jks
 *.keystore
 *.apk
-# Fabriqué par modele/preparer.py : trop lourd pour le dépôt.
+# Built by modele/preparer.py: too large for the repository.
 /telephone/app/modele/
-# Privé
+# Private
 /maison/
 /maquettes/
 /Find Meme/

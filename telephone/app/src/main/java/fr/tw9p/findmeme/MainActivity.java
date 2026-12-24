@@ -16,11 +16,11 @@ import android.widget.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** L'interface, d'après la maquette « Sans 2, Liste expliquée » : chaque résultat dit pourquoi il est là. */
+/** The interface: every result says why it is there. */
 public final class MainActivity extends Activity implements Moteur.Suivi {
     static final int FOND = 0xff211915, CARTE = 0xff362a24, TRAIT = 0xff3d2f28, ENCRE = 0xfffbeee6, DOUX = 0xffd3b6a6, VIF = 0xffff8a4f, SUR = 0xff2a1206, PECHE = 0xffffc7a6;
     private static final String[] FILTRES = {"Tout", "Texte", "Scène", "Couleur"};
-    /** Une ligne de la liste ; `r` est absent pour les images récentes. */
+    /** One row of the list; `r` is null for recent images. */
     private static final class Ligne { final long id, date; final Recherche.Resultat r; Ligne(long i, long d, Recherche.Resultat r) { id = i; date = d; this.r = r; } }
     private Moteur m; private FrameLayout racine; private LinearLayout accueil; private View page; private String nomPage = ""; private EditText champ; private TextView etat, vide; private final TextView[] puces = new TextView[4]; private ListView liste; private FrameLayout carteHaut; private Supplement plus;
     private boolean analysePassee; private int mode, vuTaille = -1; private String montre; private List<Ligne> lignes = new ArrayList<>(); private final List<Runnable> maj = new ArrayList<>();
@@ -56,13 +56,13 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
     @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { if (Moteur.autorise(this)) demarrer(); change(); }
     private void ouvrirDroits() { lancer(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
 
-    // --- Recherche
+    // --- Search
     private boolean enCours() { return m.voit() || m.lit(); }
     private int textesLus() { return m.textesTotal - m.aLire.size(); }
     @Override public void change() {
         String s = !Moteur.autorise(this) ? "Accès aux images refusé. Touche ici pour l’autoriser." : m.etat == Moteur.Etat.CHARGE ? "Préparation…" : m.etat == Moteur.Etat.SANS_MODELE ? "Modèle absent : installe l’APK complet de Find Meme." : m.etat == Moteur.Etat.PANNE ? "Panne : " + m.panne
             : m.voit() ? nombre(m.faites) + " images vues sur " + nombre(m.total) + (m.enPause() ? ", en pause" : "") : m.lit() ? "Textes lus : " + nombre(textesLus()) + " sur " + nombre(m.textesTotal) + (m.enPause() ? ", en pause" : "") : m.partiel ? "Accès à une partie des images. Touche ici pour tout autoriser." : ""; mettre(etat, s); etat.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);
-        // La première analyse s'affiche en grand, sauf si on l'a déjà quittée.
+        // The first analysis opens full screen, unless the user already left it.
         if (page == null && !analysePassee && champ.length() == 0 && m.etat == Moteur.Etat.PRET && m.total - m.faites > 60 && m.faites < m.total / 2) analyse();
         for (Runnable r : new ArrayList<>(maj)) r.run(); if (champ.length() > 0 && vuTaille >= 0 && m.index.taille() - vuTaille >= 25) chercher.run();
     }
@@ -77,7 +77,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
         vignettes.execute(() -> { List<Ligne> l = new ArrayList<>(); try (android.database.Cursor q = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new String[]{"_id", "date_added"}, null, null, "date_added DESC")) { while (q != null && q.moveToNext()) l.add(new Ligne(q.getLong(0), q.getLong(1) * 1000, null)); } ui.post(() -> { if (champ.length() == 0) montrer(l, false, "Aucune image dans la galerie."); }); });
     }
     private void montrer(List<Ligne> l, boolean haut, String rien) { lignes = l; ((BaseAdapter) liste.getAdapter()).notifyDataSetChanged(); if (haut) liste.setSelection(0); mettre(vide, l.isEmpty() ? rien : ""); }
-    /** Ce qui a vraiment compté pour ce résultat. */
+    /** What really counted for this result. */
     static String raison(Recherche.Resultat r) {
         List<String> l = new ArrayList<>(); if (r.scene >= .3f) l.add("scène"); if (r.lu >= .3f) l.add("texte"); if (r.teinte > 0) l.add(Recherche.nomTeinte(r.couleur)); if (l.isEmpty()) return "Ressemblance faible";
         String s = l.size() == 1 ? l.get(0) : String.join(", ", l.subList(0, l.size() - 1)) + " et " + l.get(l.size() - 1); return Character.toUpperCase(s.charAt(0)) + s.substring(1);
@@ -86,7 +86,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
     private static final class Vue { ImageView i; TextView a, b; }
     private final class Images extends BaseAdapter {
         public int getCount() { return lignes.size(); } public Object getItem(int i) { return i < lignes.size() ? lignes.get(i) : null; }
-        /** La liste peut encore demander une ligne qui vient de disparaître. */
+        /** The list may still ask for a row that has just disappeared. */
         public long getItemId(int i) { return i >= 0 && i < lignes.size() ? lignes.get(i).id : -1; } @Override public boolean hasStableIds() { return true; }
         public View getView(int i, View v, ViewGroup g) {
             Vue w; if (v == null) {
@@ -103,7 +103,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
 
     // --- Pages
     private LinearLayout page(String nom, String titre) { fermer(); clavier(false); nomPage = nom; LinearLayout c = colonne(); c.setBackgroundColor(FOND); c.setClickable(true); c.setPadding(dp(16), dp(12), dp(16), dp(16)); racine.addView(page = c); accueil.setVisibility(View.INVISIBLE); if (titre != null) { TextView t = texte(titre, 27, ENCRE, true); if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true); c.addView(t, marges(-1, -2, 0, 12, 0, 12)); } return c; }
-    /** Pour les cartes de Supplement. */
+    /** For Supplement's cards. */
     void rafraichir() { plus.carte(carteHaut); for (Runnable r : new ArrayList<>(maj)) r.run(); }
     void refaireReglages() { if (nomPage.equals("reglages")) reglages(); }
     private void fermer() { maj.clear(); if (page != null) racine.removeView(page); page = null; nomPage = ""; accueil.setVisibility(View.VISIBLE); }
@@ -119,7 +119,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
         Uri u = Moteur.adresse(x.id); String type = getContentResolver().getType(u);
         boutons(c, bouton("Partager", true, v -> lancer(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))), bouton("Ouvrir", false, v -> lancer(new Intent(Intent.ACTION_VIEW).setDataAndType(u, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))));
     }
-    /** Deux étapes, deux pages : la première se ferme seule quand toute la galerie est cherchable. */
+    /** Two stages, two pages: the first closes by itself once the whole gallery is searchable. */
     private void analyse() {
         boolean voit = m.voit(); LinearLayout c = page("analyse", null), h = new LinearLayout(this); h.setGravity(Gravity.CENTER_VERTICAL); TextView n = texte(voit ? "J’apprends ta galerie" : "Je lis les textes", 27, ENCRE, true); if (Build.VERSION.SDK_INT >= 28) n.setAccessibilityHeading(true); h.addView(n, new LinearLayout.LayoutParams(0, -2, 1)); h.addView(icone(R.drawable.reglages, "Réglages", v -> reglages()), new LinearLayout.LayoutParams(dp(48), dp(48))); c.addView(h, marges(-1, -2, 0, 8, 0, 8));
         FrameLayout f = new FrameLayout(this); c.addView(f); maj.add(() -> plus.carte(f)); TextView a = valeur(c, voit ? "Images vues" : "Textes lus", ""), d = valeur(c, voit ? "Recherche prête dans" : "Temps restant", ""); Barre p = new Barre(this); c.addView(p, marges(-1, 8, 0, 18, 0, 14));
@@ -136,7 +136,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
     }
     private static long poids(java.io.File f) { if (f.isFile()) return f.length(); long s = 0; java.io.File[] l = f.listFiles(); if (l != null) for (java.io.File x : l) s += poids(x); return s; }
 
-    /** Licences des composants, et ce que l'app fait des images. */
+    /** Component licences, and what the app does with the images. */
     private void apropos() {
         LinearLayout c = page("apropos", "À propos"), d = colonne(); ScrollView v = new ScrollView(this); v.addView(d); c.addView(v, new LinearLayout.LayoutParams(-1, 0, 1)); StringBuilder t = new StringBuilder();
         d.addView(texte(getString(R.string.confidentialite), 15, ENCRE, false), marges(-1, -2, 0, 0, 0, 18));
@@ -144,7 +144,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
         d.addView(texte(t.toString(), 13, DOUX, false));
     }
 
-    // --- Petits outils
+    // --- Small helpers
     int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private static String nombre(int n) { return java.text.NumberFormat.getInstance(Locale.FRANCE).format(n); }
     private static void mettre(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }

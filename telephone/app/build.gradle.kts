@@ -2,10 +2,10 @@ import java.util.Properties
 
 plugins { id("com.android.application") }
 
-// Signature : fichiers locaux, jamais partagés. -Pessai ajoute l'émulateur.
+// Signing: local files, never shared. -Pessai adds the emulator ABI.
 fun lire(nom: String) = Properties().apply { val f = rootProject.file(nom); if (f.exists()) f.inputStream().use { load(it) } }
 fun choix(nom: String) = providers.gradleProperty(nom).orNull
-// Édition privée de l'auteur, absente du dépôt : sans ce dossier, seule l'édition publique « github » existe.
+// The author's private edition, not in the repository: without this folder, only the public "github" edition exists.
 val maison = rootProject.file("../maison").takeIf { it.isDirectory }
 val signature = lire("signature.properties")
 
@@ -25,7 +25,7 @@ android {
     productFlavors {
         create("github") { applicationId = "fr.tw9p.findmeme.app" }
         if (maison != null) for (n in listOf("complet", "leger")) create(n) {
-            // Elle a sa propre suite de numéros.
+            // It has its own version numbers.
             val v0 = lire("../maison/version.properties"); versionCode = choix("vc")?.toInt() ?: v0.getProperty("code").toInt(); versionName = choix("vc")?.let { "0.$it.0" } ?: v0.getProperty("nom")
             for ((c, v) in lire(choix("reglages") ?: "../maison/pi.properties")) buildConfigField("String", c.toString().uppercase(), "\"$v\"")
         }
@@ -34,7 +34,7 @@ android {
         getByName("github").assets.srcDir("modele")
         if (maison != null) { getByName("complet").assets.srcDir("modele"); for (n in listOf("complet", "leger")) getByName(n) { java.srcDir(maison.resolve("java")); manifest.srcFile(maison.resolve("AndroidManifest.xml")) } }
     }
-    // Bloc chiffré réservé à Google Play : inutile ici.
+    // Encrypted block meant for Google Play only: not needed here.
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     androidResources { noCompress += listOf("onnx", "bin") }
     signingConfigs {
