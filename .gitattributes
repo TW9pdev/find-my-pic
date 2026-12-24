@@ -4,3 +4,4 @@ modele/sommes.txt text eol=lf
 *.jar binary
 *.bin binary
 *.onnx binary
+telephone/app/src/main/assets/*.txt text eol=lf
