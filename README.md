@@ -39,6 +39,7 @@ You need **Android 10 or later**, a **64-bit (arm64)** phone and about 1 GB of f
 - The app recognises scenes, not people: it cannot find someone by name.
 - Only text in the Latin alphabet is read.
 - Two small in-house tests, not a guarantee: with 66 ordinary photos and 24 descriptions, the right one came first 23 times in English and 23 in French; with 100 well-known memes and 40 French descriptions, 39 times.
+- Pictures over 250 million pixels (100 million for PNG, GIF and WebP) are skipped, and so is a picture that makes the app crash twice.
 - The app has mostly been tried on an emulator. The settings page shows the timings measured on your phone.
 
 ## Build
@@ -51,6 +52,12 @@ You need the Android SDK 37.2, a JDK 21 and Python 3.13.
 The APK is in `telephone/app/build/outputs/apk/github/release/`. To sign it, create `telephone/signature.properties` with `fichier` (keystore file), `alias` and `motDePasse` (password). These files are ignored by git: never share them.
 
 Core tests (tokenizer, search, colours) are in `telephone/essais/EssaiCoeur.java`. File and variable names in the code are in French; comments are in English.
+
+Gradle checks every library against `telephone/gradle/verification-metadata.xml`. After changing a version, add the new checksums with `./gradlew --write-verification-metadata sha256 assembleGithubRelease`, and run `python telephone/mentions.py` if ML Kit or ONNX Runtime changed.
+
+## Security
+
+To report a problem privately, see [SECURITY.md](SECURITY.md).
 
 ## How it works
 

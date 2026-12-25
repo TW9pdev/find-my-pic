@@ -16,4 +16,6 @@ python modele/commun.py source telephone/app/modele telephone/app/src/main/asset
 python modele/rapide.py telephone/app/modele/image.onnx telephone/app/src/main/assets/image4.onnx
 ```
 
+`requirements.txt` holds the checksum of every package, so pip refuses a modified one. It is generated from `requirements.in`; the command is at the top of the file.
+
 `phrases.txt` holds the common French sentences used by `commun.py`.

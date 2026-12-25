@@ -23,13 +23,13 @@ final class Moteur {
     interface Suivi { void change(); }
     private static Moteur seul; static synchronized Moteur de(Context c) { if (seul == null) seul = new Moteur(c.getApplicationContext()); return seul; }
 
-    private final Context c; final Modele modele; final Recherche index = new Recherche(); private final Base base;
+    private final Context c; final Modele modele; final Recherche index = new Recherche(); private final Base base; private final Garde garde;
     private final ExecutorService prepare = Executors.newSingleThreadExecutor(), cherche = Executors.newSingleThreadExecutor(); private final Handler ui = new Handler(Looper.getMainLooper());
     volatile Etat etat = Etat.CHARGE; volatile String panne = ""; volatile boolean analyse, partiel; volatile int faites, total; volatile long msRecherche;
     private volatile long derniere; private volatile boolean relancer; private int demande; final Set<Suivi> suivis = new CopyOnWriteArraySet<>();
 
     private Moteur(Context c) {
-        this.c = c; Langue.lire(c); modele = new Modele(c); base = new Base(c); mesures = c.getSharedPreferences("calcul", 0); msVoir = mesures.getLong("voir", 0); msLire = mesures.getLong("lire", 0);
+        this.c = c; Langue.lire(c); modele = new Modele(c); base = new Base(c); garde = new Garde(c.getNoBackupFilesDir()); mesures = c.getSharedPreferences("calcul", 0); msVoir = mesures.getLong("voir", 0); msLire = mesures.getLong("lire", 0);
         prepare.execute(() -> {
             try {
                 base.lire(index::mettre); dire();
@@ -70,7 +70,7 @@ final class Moteur {
         prepare.submit(() -> { }).get(); if (etat != Etat.PRET) return; partiel = !complet(c);
         Map<Long, Long> vues = base.connues(); List<Image> reste = new ArrayList<>(); Set<Long> la = new HashSet<>();
         try (Cursor q = c.getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new String[]{"_id", "date_modified"}, null, null, "date_added DESC")) {
-            if (q == null) return; while (q.moveToNext()) { long i = q.getLong(0), m = q.getLong(1); la.add(i); Long v = vues.get(i); if (v == null || v != m) reste.add(new Image(i, m)); }
+            if (q == null) return; while (q.moveToNext()) { long i = q.getLong(0), m = q.getLong(1); la.add(i); Long v = vues.get(i); boolean neuve = v == null || v != m; if (garde.abandons.contains(i)) { abandonner(i, m, neuve); neuve = false; } if (neuve) reste.add(new Image(i, m)); }
         }
         // With partial access, images hidden by Android are not deleted: they are only left out of the results.
         List<Long> parties = new ArrayList<>(); for (long i : vues.keySet()) if (!la.contains(i)) { parties.add(i); index.retirer(i); } if (!partiel) base.oublier(parties);
@@ -82,6 +82,8 @@ final class Moteur {
         PowerManager pm = c.getSystemService(PowerManager.class); PowerManager.WakeLock eveil = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FindMeme:analyse"); eveil.acquire(6 * 3600 * 1000L);
         try { if (!reste.isEmpty()) voir(reste, pm); if (!arret && !relancer) lire(pm); } finally { if (eveil.isHeld()) eveil.release(); }
     }
+    /** The app died twice on this picture: it is kept as unreadable, or without its text if only the reading failed. */
+    private void abandonner(long id, long modif, boolean neuve) { Log.w("FindMeme", "image abandonnée " + id); if (neuve) { base.garder(id, modif, null, null); index.retirer(id); } else { base.ecrire(id, ""); index.ecrire(id, ""); } garde.abandonne(id); }
     /** First pass: the model sees several images at once, one per fast core. When it ends, the whole gallery is searchable by scene and colour. */
     private void voir(List<Image> reste, PowerManager pm) throws Exception {
         modele.preparerImage(); int n = Modele.coeurs(), finies = 0; ExecutorService equipe = Executors.newFixedThreadPool(n), avance = Executors.newSingleThreadExecutor(); long t0 = System.nanoTime();
@@ -108,7 +110,7 @@ final class Moteur {
             Future<Bitmap> suite = null;
             for (int k = 0; k < l.size() && !arret && !relancer; k++) {
                 long id = l.get(k); Bitmap b = suite == null ? ouvrir(id, 750000) : suite.get(); long apres = k + 1 < l.size() ? l.get(k + 1) : -1; suite = apres < 0 ? null : avance.submit(() -> ouvrir(apres, 750000)); laisserPasser(pm); if (arret) break; String texte = "";
-                if (b != null && b.getWidth() >= 32 && b.getHeight() >= 32) try { texte = Tasks.await(lecteur.process(InputImage.fromBitmap(b, 0)), 20, TimeUnit.SECONDS).getText(); } catch (ExecutionException | TimeoutException e) { Log.w("FindMeme", "texte illisible", e); }
+                if (b != null && b.getWidth() >= 32 && b.getHeight() >= 32) try { garde.debut(Garde.TEXTE, id); texte = Tasks.await(lecteur.process(InputImage.fromBitmap(b, 0)), 20, TimeUnit.SECONDS).getText(); } catch (ExecutionException | TimeoutException e) { Log.w("FindMeme", "texte illisible", e); } finally { garde.fin(Garde.TEXTE); }
                 base.ecrire(id, texte); index.ecrire(id, texte); aLire.remove(id); finies++; msLire = (System.nanoTime() - t0) / 1000000 / finies; if (finies % 5 == 0 || aLire.isEmpty()) dire();
             }
         } finally { avance.shutdownNow(); lecteur.close(); if (finies >= 20) mesures.edit().putLong("lire", msLire).apply(); }
@@ -123,13 +125,17 @@ final class Moteur {
         while (pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_SEVERE && !arret) Thread.sleep(5000);
     }
     private List<Image> groupe(List<Image> l, int k, int n) { List<Image> g = new ArrayList<>(l.subList(k, Math.min(k + n, l.size()))); for (Image i : g) i.b = ouvrir(i.id, 300000); return g; }
-    private Bitmap ouvrir(long id, int surface) { try { return lire(c, id, 1280, surface); } catch (Throwable e) { Log.w("FindMeme", "image illisible " + id + " : " + e); return null; } }
+    private Bitmap ouvrir(long id, int surface) { garde.debut(Garde.OUVRIR, id); try { return lire(c, id, 1280, surface); } catch (Throwable e) { Log.w("FindMeme", "image illisible " + id + " : " + e); return null; } finally { garde.fin(Garde.OUVRIR); } }
+    /** Reads only the size, at the start of the file. Android itself would open an oversized picture in full to make its thumbnail, and close every app for lack of memory. */
+    static boolean demesuree(Context c, long id) throws java.io.IOException {
+        BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true; try (java.io.InputStream e = c.getContentResolver().openInputStream(adresse(id))) { BitmapFactory.decodeStream(e, null, o); } return Garde.demesuree(o.outWidth, o.outHeight, o.outMimeType);
+    }
     /** First frame of a GIF, camera orientation applied, longest side limited. */
     static Bitmap lire(Context c, long id, int max) throws java.io.IOException { return lire(c, id, max, Integer.MAX_VALUE); }
     /** Reading text costs by area: limiting the area keeps tall screenshots sharp, where the text is small. */
     private static Bitmap lire(Context c, long id, int max, int surface) throws java.io.IOException {
         return ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.getContentResolver(), adresse(id)), (d, info, s) -> {
-            d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); int l = info.getSize().getWidth(), h = info.getSize().getHeight(); float e = (float) Math.min((double) max / Math.max(l, h), Math.sqrt((double) surface / ((double) l * h)));
+            d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); int l = info.getSize().getWidth(), h = info.getSize().getHeight(); if (Garde.demesuree(l, h, info.getMimeType())) throw new IllegalArgumentException("image démesurée : " + l + " x " + h); float e = (float) Math.min((double) max / Math.max(l, h), Math.sqrt((double) surface / ((double) l * h)));
             if (e < 1) d.setTargetSize(Math.max(1, Math.round(l * e)), Math.max(1, Math.round(h * e)));
         });
     }

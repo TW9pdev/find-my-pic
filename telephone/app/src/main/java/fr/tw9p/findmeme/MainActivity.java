@@ -31,7 +31,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
         super.onCreate(b); m = Moteur.de(this); plus = new Supplement(this); racine = new FrameLayout(this); racine.setBackgroundColor(FOND); setContentView(racine); String[] filtres = {t("Tout", "All"), t("Texte", "Text"), t("Scène", "Scene"), t("Couleur", "Colour")};
         racine.setOnApplyWindowInsetsListener((v, i) -> { if (Build.VERSION.SDK_INT >= 30) { Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); } else v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom()); return i; });
         accueil = colonne(); racine.addView(accueil); LinearLayout h = new LinearLayout(this); h.setGravity(Gravity.CENTER_VERTICAL); accueil.addView(h, marges(-1, -2, 14, 12, 14, 0));
-        champ = new EditText(this); champ.setHint(t("Décris une image", "Describe a picture")); champ.setTextColor(ENCRE); champ.setHintTextColor(DOUX); champ.setTextSize(17); champ.setSingleLine(); champ.setImeOptions(EditorInfo.IME_ACTION_SEARCH); champ.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); champ.setBackground(rond(CARTE, 14)); champ.setPadding(dp(16), dp(14), dp(44), dp(14));
+        champ = new EditText(this); champ.setHint(t("Décris une image", "Describe a picture")); champ.setTextColor(ENCRE); champ.setHintTextColor(DOUX); champ.setTextSize(17); champ.setSingleLine(); champ.setFilters(new InputFilter[]{new InputFilter.LengthFilter(300)}); champ.setImeOptions(EditorInfo.IME_ACTION_SEARCH); champ.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); champ.setBackground(rond(CARTE, 14)); champ.setPadding(dp(16), dp(14), dp(44), dp(14));
         FrameLayout z = new FrameLayout(this); z.addView(champ, new FrameLayout.LayoutParams(-1, -2)); ImageView x = icone(R.drawable.croix, t("Effacer", "Clear"), v -> champ.setText("")); x.setVisibility(View.GONE); z.addView(x, new FrameLayout.LayoutParams(dp(48), -1, Gravity.END)); h.addView(z, new LinearLayout.LayoutParams(0, -2, 1)); h.addView(icone(R.drawable.reglages, t("Réglages", "Settings"), v -> reglages()), marges(48, 48, 4, 0, 0, 0));
         champ.addTextChangedListener(new TextWatcher() { public void beforeTextChanged(CharSequence s, int a, int d, int e) { } public void onTextChanged(CharSequence s, int a, int d, int e) { } public void afterTextChanged(Editable s) { x.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE); ui.removeCallbacks(chercher); ui.postDelayed(chercher, 120); } });
         champ.setOnEditorActionListener((v, a, e) -> { clavier(false); return true; });
@@ -46,7 +46,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
     }
     /** Only used when the language changes: come back to the settings. */
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putBoolean("reglages", nomPage.equals("reglages")); }
-    private void reculer() { if (page != null) { if (nomPage.equals("apropos")) { reglages(); return; } if (nomPage.equals("analyse")) analysePassee = true; fermer(); } else if (champ.length() > 0) champ.setText(""); else moveTaskToBack(true); }
+    private void reculer() { if (page != null) { if (nomPage.equals("apropos")) { reglages(); return; } if (nomPage.equals("mentions")) { apropos(); return; } if (nomPage.equals("analyse")) analysePassee = true; fermer(); } else if (champ.length() > 0) champ.setText(""); else moveTaskToBack(true); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { reculer(); }
     @Override protected void onStart() { super.onStart(); m.suivis.add(this); if (Moteur.autorise(this)) demarrer(); else demander(); change(); plus.demarrer(); }
     @Override protected void onStop() { super.onStop(); m.suivis.remove(this); }
@@ -100,7 +100,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
     }
     private void vignette(ImageView w, long id) {
         w.setTag(id); Bitmap b = cache.get(id); w.setImageBitmap(b); if (b != null) return;
-        vignettes.execute(() -> { if (!Long.valueOf(id).equals(w.getTag())) return; try { Bitmap n = getContentResolver().loadThumbnail(Moteur.adresse(id), new Size(320, 320), null); cache.put(id, n); ui.post(() -> { if (Long.valueOf(id).equals(w.getTag())) w.setImageBitmap(n); }); } catch (java.io.IOException | RuntimeException ignore) { } });
+        vignettes.execute(() -> { if (!Long.valueOf(id).equals(w.getTag())) return; try { if (Moteur.demesuree(this, id)) return; Bitmap n = getContentResolver().loadThumbnail(Moteur.adresse(id), new Size(320, 320), null); cache.put(id, n); ui.post(() -> { if (Long.valueOf(id).equals(w.getTag())) w.setImageBitmap(n); }); } catch (java.io.IOException | RuntimeException ignore) { } });
     }
 
     // --- Pages
@@ -144,7 +144,13 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
         LinearLayout c = page("apropos", t("À propos", "About")), d = colonne(); ScrollView v = new ScrollView(this); v.addView(d); c.addView(v, new LinearLayout.LayoutParams(-1, 0, 1)); StringBuilder t = new StringBuilder();
         d.addView(texte(getString(Langue.en ? R.string.confidentialite_en : R.string.confidentialite), 15, ENCRE, false), marges(-1, -2, 0, 0, 0, 18));
         try (java.io.BufferedReader e = new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open(t("licences.txt", "licences-en.txt")), java.nio.charset.StandardCharsets.UTF_8))) { for (String l; (l = e.readLine()) != null; ) t.append(l).append('\n'); } catch (java.io.IOException e) { Log.w("FindMeme", "licences", e); }
-        d.addView(texte(t.toString(), 13, DOUX, false));
+        d.addView(texte(t.toString(), 13, DOUX, false)); boutons(c, bouton(t("Mentions des composants", "Component notices"), false, x -> mentions()));
+    }
+    /** Notices of everything ONNX Runtime and ML Kit contain: long, so shown as a list of blocks. */
+    private void mentions() {
+        LinearLayout c = page("mentions", t("Mentions", "Notices")); ListView v = new ListView(this); v.setDivider(null); c.addView(v, new LinearLayout.LayoutParams(-1, 0, 1)); View moi = c;
+        vignettes.execute(() -> { List<String> l = new ArrayList<>(); try (java.io.BufferedReader e = new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("mentions.txt"), java.nio.charset.StandardCharsets.UTF_8))) { StringBuilder s = new StringBuilder(); int n = 0; for (String x; (x = e.readLine()) != null; ) { s.append(x).append('\n'); if (++n % 40 == 0) { l.add(s.toString()); s.setLength(0); } } l.add(s.toString()); } catch (java.io.IOException e) { Log.w("FindMeme", "mentions", e); }
+            ui.post(() -> { if (page == moi) v.setAdapter(new ArrayAdapter<String>(this, 0, l) { @Override public View getView(int i, View w, ViewGroup g) { TextView x = w == null ? texte("", 12, DOUX, false) : (TextView) w; x.setText(getItem(i)); return x; } @Override public boolean isEnabled(int i) { return false; } }); }); });
     }
 
     // --- Small helpers
