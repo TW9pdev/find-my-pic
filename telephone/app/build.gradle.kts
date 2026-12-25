@@ -16,14 +16,14 @@ android {
         applicationId = "fr.tw9p.findmeme"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         ndk { abiFilters += "arm64-v8a"; if (choix("essai") != null) abiFilters += "x86_64" }
     }
     buildFeatures { buildConfig = true }
     flavorDimensions += "edition"
     productFlavors {
-        create("github") { applicationId = "fr.tw9p.findmeme.app" }
+        create("github") { applicationId = "fr.tw9p.findmypic" }
         if (maison != null) for (n in listOf("complet", "leger")) create(n) {
             // It has its own version numbers.
             val v0 = lire("../maison/version.properties"); versionCode = choix("vc")?.toInt() ?: v0.getProperty("code").toInt(); versionName = choix("vc")?.let { "0.$it.0" } ?: v0.getProperty("nom")

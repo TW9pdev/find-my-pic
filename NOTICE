@@ -1,4 +1,4 @@
-Find Meme uses these components:
+Find My Pic uses these components:
 
 SigLIP 2 (base, patch16, 224), by Google. Apache 2.0 licence.
 ONNX conversion by onnx-community (Hugging Face). Modified for this app: vocabulary reduced to Latin scripts and emoji, word table compressed to 8 bits, integer variant of the image model.

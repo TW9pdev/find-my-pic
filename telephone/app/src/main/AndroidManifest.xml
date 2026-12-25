@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <application android:label="Find Meme" android:icon="@mipmap/icone" android:theme="@style/Theme" android:allowBackup="false" android:supportsRtl="false" android:largeHeap="true" android:enableOnBackInvokedCallback="true" android:networkSecurityConfig="@xml/reseau">
+    <application android:label="Find My Pic" android:icon="@mipmap/icone" android:theme="@style/Theme" android:allowBackup="false" android:supportsRtl="false" android:largeHeap="true" android:enableOnBackInvokedCallback="true" android:networkSecurityConfig="@xml/reseau">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>

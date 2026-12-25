@@ -60,7 +60,7 @@ public final class MainActivity extends Activity implements Moteur.Suivi {
     private boolean enCours() { return m.voit() || m.lit(); }
     private int textesLus() { return m.textesTotal - m.aLire.size(); }
     @Override public void change() {
-        String s = !Moteur.autorise(this) ? "Accès aux images refusé. Touche ici pour l’autoriser." : m.etat == Moteur.Etat.CHARGE ? "Préparation…" : m.etat == Moteur.Etat.SANS_MODELE ? "Modèle absent : installe l’APK complet de Find Meme." : m.etat == Moteur.Etat.PANNE ? "Panne : " + m.panne
+        String s = !Moteur.autorise(this) ? "Accès aux images refusé. Touche ici pour l’autoriser." : m.etat == Moteur.Etat.CHARGE ? "Préparation…" : m.etat == Moteur.Etat.SANS_MODELE ? "Modèle absent : installe l’APK complet de Find My Pic." : m.etat == Moteur.Etat.PANNE ? "Panne : " + m.panne
             : m.voit() ? nombre(m.faites) + " images vues sur " + nombre(m.total) + (m.enPause() ? ", en pause" : "") : m.lit() ? "Textes lus : " + nombre(textesLus()) + " sur " + nombre(m.textesTotal) + (m.enPause() ? ", en pause" : "") : m.partiel ? "Accès à une partie des images. Touche ici pour tout autoriser." : ""; mettre(etat, s); etat.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);
         // The first analysis opens full screen, unless the user already left it.
         if (page == null && !analysePassee && champ.length() == 0 && m.etat == Moteur.Etat.PRET && m.total - m.faites > 60 && m.faites < m.total / 2) analyse();

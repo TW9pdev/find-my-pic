@@ -1,5 +1,5 @@
-<p align="center"><img src="images/logo.svg" width="112" alt="Find Meme logo: a magnifying glass over the only orange face in a grey crowd"></p>
-<h1 align="center">Find Meme</h1>
+<p align="center"><img src="images/logo.svg" width="112" alt="Find My Pic logo: a magnifying glass over the only orange face in a grey crowd"></p>
+<h1 align="center">Find My Pic</h1>
 <p align="center">Find a picture in your Android gallery by describing it. No Internet needed.</p>
 
 <p align="center"><img src="images/recherche.webp" width="270" alt="Search for “maison en feu” (house on fire): the right picture comes first"> <img src="images/image.webp" width="270" alt="The opened picture, with what counted to find it"></p>
@@ -29,7 +29,9 @@ On first launch, the app goes through your whole gallery. Search by scene and co
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/TW9pdev/find-meme/releases/latest), open it on your phone and allow the installation if Android asks.
+Download the APK from the [latest release](https://github.com/TW9pdev/find-my-pic/releases/latest), open it on your phone and allow the installation if Android asks.
+
+The app was called Find Meme until version 1.0. Android sees version 1.1 as a different app: install it, then uninstall Find Meme.
 
 You need **Android 10 or later**, a **64-bit (arm64)** phone and about 1 GB of free space during installation. The APK is about 330 MB because it contains the model.
 
@@ -37,7 +39,7 @@ You need **Android 10 or later**, a **64-bit (arm64)** phone and about 1 GB of f
 
 - The app recognises scenes, not people: it cannot find someone by name.
 - Only text in the Latin alphabet is read.
-- With 40 French descriptions and 100 well-known memes, the right picture came first 39 times. This is a small in-house test, not a guarantee.
+- With 40 French descriptions and 100 well-known memes, the right picture came first 39 times. This is a small in-house test, not a guarantee, and it has not been repeated yet with ordinary photos.
 - The app has mostly been tried on an emulator. The settings page shows the timings measured on your phone.
 
 ## Build
