@@ -1,5 +1,6 @@
 package fr.tw9p.findmeme;
 
+import static fr.tw9p.findmeme.Langue.t;
 import ai.onnxruntime.*;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -23,7 +24,7 @@ final class Modele {
         for (int i = 0; i < FICHIERS.length; i++) {
             File f = new File(dossier, FICHIERS[i]), t = new File(dossier, FICHIERS[i] + ".tmp"); if (f.length() == TAILLES[i]) continue;
             try (InputStream e = c.getAssets().open(FICHIERS[i]); FileOutputStream s = new FileOutputStream(t)) { for (int n; (n = e.read(b)) > 0; ) s.write(b, 0, n); s.getFD().sync(); }
-            if (t.length() != TAILLES[i] || !t.renameTo(f)) throw new IOException("Copie du modèle incomplète");
+            if (t.length() != TAILLES[i] || !t.renameTo(f)) throw new IOException(t("Copie du modèle incomplète", "Incomplete copy of the model"));
         }
     }
     /** Fast cores only: the small ones slow everything down. */

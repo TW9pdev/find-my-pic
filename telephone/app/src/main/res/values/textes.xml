@@ -1,3 +1,4 @@
 <resources>
     <string name="confidentialite">Tes images ne quittent jamais ton téléphone. L’analyse et la recherche se font ici, sans compte, sans publicité et sans statistiques.\n\nPour retrouver tes images, l’app garde dans son espace privé une suite de nombres qui résume chaque image, ses couleurs et le texte lu dessus. Rien n’est sauvegardé ailleurs. Tout est effacé quand tu désinstalles l’app ou que tu vides ses données.</string>
+    <string name="confidentialite_en">Your pictures never leave your phone. Analysis and search happen here, with no account, no ads and no statistics.\n\nTo find your pictures, the app keeps in its private storage a series of numbers that sums up each picture, its colours and the text read on it. Nothing is saved anywhere else. Everything is erased when you uninstall the app or clear its data.</string>
 </resources>

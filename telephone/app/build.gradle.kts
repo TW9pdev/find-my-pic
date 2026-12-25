@@ -16,8 +16,8 @@ android {
         applicationId = "fr.tw9p.findmeme"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         ndk { abiFilters += "arm64-v8a"; if (choix("essai") != null) abiFilters += "x86_64" }
     }
     buildFeatures { buildConfig = true }

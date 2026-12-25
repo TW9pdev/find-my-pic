@@ -1,5 +1,6 @@
 package fr.tw9p.findmeme;
 
+import static fr.tw9p.findmeme.Langue.t;
 import android.Manifest;
 import android.content.*;
 import android.content.pm.PackageManager;
@@ -28,7 +29,7 @@ final class Moteur {
     private volatile long derniere; private volatile boolean relancer; private int demande; final Set<Suivi> suivis = new CopyOnWriteArraySet<>();
 
     private Moteur(Context c) {
-        this.c = c; modele = new Modele(c); base = new Base(c); mesures = c.getSharedPreferences("calcul", 0); msVoir = mesures.getLong("voir", 0); msLire = mesures.getLong("lire", 0);
+        this.c = c; Langue.lire(c); modele = new Modele(c); base = new Base(c); mesures = c.getSharedPreferences("calcul", 0); msVoir = mesures.getLong("voir", 0); msLire = mesures.getLong("lire", 0);
         prepare.execute(() -> {
             try {
                 base.lire(index::mettre); dire();
@@ -62,7 +63,7 @@ final class Moteur {
     /** Compares the gallery with the index, then analyses what is missing, newest first. Does nothing if already running. */
     synchronized void analyser() {
         if (!autorise(c)) return; if (analyse) { relancer = true; return; } analyse = true; arret = false; relancer = false;
-        new Thread(() -> { android.os.Process.setThreadPriority(4); try { do { relancer = false; passer(); } while (relancer && !arret); } catch (Throwable e) { Log.e("FindMeme", "analyse", e); panne = "Analyse interrompue : " + e.getMessage(); } finally { synchronized (this) { analyse = false; } modele.lacherImage(); dire(); } }, "analyse").start();
+        new Thread(() -> { android.os.Process.setThreadPriority(4); try { do { relancer = false; passer(); } while (relancer && !arret); } catch (Throwable e) { Log.e("FindMeme", "analyse", e); panne = t("Analyse interrompue : ", "Analysis interrupted: ") + e.getMessage(); } finally { synchronized (this) { analyse = false; } modele.lacherImage(); dire(); } }, "analyse").start();
     }
     private volatile boolean arret; void arreter() { arret = true; } boolean enPause() { return arret && (voit() || lit()); }
     private void passer() throws Exception {

@@ -43,9 +43,10 @@ final class Recherche {
     static String simple(String s) { return Normalizer.normalize(s.toLowerCase(Locale.ROOT).replace("œ", "oe").replace("æ", "ae"), Normalizer.Form.NFD).replaceAll("\\p{M}+", "").replaceAll("[^\\p{L}\\p{N}]+", " ").trim(); }
     static List<String> mots(String s) { String t = simple(s); return t.isEmpty() ? Collections.emptyList() : Arrays.asList(t.split(" ")); }
     private static final Set<String> VIDES = new HashSet<>(Arrays.asList(("a au aux avec ce ces cette d dans de des du elle en est et il ils j je l la le les leur m ma mes mon n ne on ou par pas pour qu que qui s sa se ses son sont sur t ta te tes ton tu un une "
-        + "image photo meme memes ecrit texte fond couleur the of and is").split(" ")));
-    private static final String[] TEINTES = {"rouge", "orange", "jaune", "vert verte", "bleu bleue", "violet violette mauve", "rose", "marron brun brune", "noir noire", "blanc blanche", "gris grise"};
-    static String nomTeinte(int i) { return Pixels.COULEURS[i]; }
+        + "image photo meme memes ecrit texte fond couleur the of and is an in at to with my it its this that for from by are picture pic written text background color colour").split(" ")));
+    private static final String[] TEINTES = {"rouge red", "orange", "jaune yellow", "vert verte green", "bleu bleue blue", "violet violette mauve purple", "rose pink", "marron brun brune brown", "noir noire black", "blanc blanche white", "gris grise grey gray"};
+    private static final String[] COLOURS = {"red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "black", "white", "grey"};
+    static String nomTeinte(int i, boolean en) { return en ? COLOURS[i] : Pixels.COULEURS[i]; }
     static int teinte(String m) { for (int i = 0; i < TEINTES.length; i++) for (String t : TEINTES[i].split(" ")) if (m.equals(t) || m.equals(t + "s")) return i; return -1; }
 
     /** `scene`: the meaning of the sentence according to the model, or null if not computed yet (only text and colours count then). */

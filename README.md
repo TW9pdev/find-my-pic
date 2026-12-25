@@ -2,16 +2,15 @@
 <h1 align="center">Find My Pic</h1>
 <p align="center">Find a picture in your Android gallery by describing it. No Internet needed.</p>
 
-<p align="center"><img src="images/recherche.webp" width="270" alt="Search for “maison en feu” (house on fire): the right picture comes first"> <img src="images/image.webp" width="270" alt="The opened picture, with what counted to find it"></p>
-
-> **The app's interface is in French for now**, and it was tuned and tested with French descriptions.
+<p align="center"><img src="images/scene.webp" width="205" alt="Searching “dog running on the beach”: the right photo comes first"> <img src="images/text.webp" width="205" alt="Searching “open” in the Text filter: four open signs"> <img src="images/colour.webp" width="205" alt="Searching “green coffee cup”: the green cup comes first, for its scene and its colour"> <img src="images/why.webp" width="205" alt="The opened photo, with what counted: scene, text and colour"></p>
 
 ## What it can do
 
-- **Scene**: “chien dans une pièce en feu” (dog in a burning room), “homme qui montre un papillon” (man pointing at a butterfly).
+- **Scene**: “dog running on the beach”, “suitcase in an empty station”.
 - **Text on the picture**, even with reading errors or missing accents. Put it in quotes to make it mandatory.
-- **Colours**: “voiture rouge” (red car), “fond jaune” (yellow background).
+- **Colours**: “red car”, “green coffee cup”.
 - **Why a picture shows up**: every result says what counted.
+- **English and French**: the app follows your phone, and you can switch in the settings.
 
 On first launch, the app goes through your whole gallery. Search by scene and colour is ready first; text is read afterwards, while you search. New pictures are added on their own.
 
@@ -39,7 +38,7 @@ You need **Android 10 or later**, a **64-bit (arm64)** phone and about 1 GB of f
 
 - The app recognises scenes, not people: it cannot find someone by name.
 - Only text in the Latin alphabet is read.
-- With 40 French descriptions and 100 well-known memes, the right picture came first 39 times. This is a small in-house test, not a guarantee, and it has not been repeated yet with ordinary photos.
+- Two small in-house tests, not a guarantee: with 66 ordinary photos and 24 descriptions, the right one came first 23 times in English and 23 in French; with 100 well-known memes and 40 French descriptions, 39 times.
 - The app has mostly been tried on an emulator. The settings page shows the timings measured on your phone.
 
 ## Build
@@ -59,4 +58,4 @@ Core tests (tokenizer, search, colours) are in `telephone/essais/EssaiCoeur.java
 
 ## Licence
 
-Copyright 2026 TW9pdev. The code is under the [Apache 2.0 licence](LICENSE). **ML Kit, which reads the text, is a proprietary Google component**, so the complete app is not entirely open source. Details in [NOTICE](NOTICE).
+Copyright 2026 TW9pdev. The code is under the [Apache 2.0 licence](LICENSE). **ML Kit, which reads the text, is a proprietary Google component**, so the complete app is not entirely open source. Details in [NOTICE](NOTICE). The photos in the screenshots are CC0: see the [credits](images/CREDITS.md).

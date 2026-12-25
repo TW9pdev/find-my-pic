@@ -10,4 +10,4 @@ It runs on the phone. The services it contains to send statistics to Google are 
 
 Android libraries needed by ML Kit (AndroidX, Google Play services, Firebase components), by Google: Apache 2.0 licence or Android Software Development Kit License, depending on the component.
 
-The full licence texts are in `telephone/app/src/main/assets/licences.txt`, and in the app: Réglages (settings), À propos et licences (about and licences).
+The full licence texts are in `telephone/app/src/main/assets/licences-en.txt`, and in the app: Settings, About and licences.
