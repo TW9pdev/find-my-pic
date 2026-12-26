@@ -73,21 +73,26 @@ final class Recherche {
         for (int i = 0; i < n; i++) if (garde[i]) { if (f.size() < max) f.add(i); else if (note[i] > note[f.peek()]) { f.poll(); f.add(i); } }
         while (!f.isEmpty()) { int i = f.poll(); r.add(new Resultat(ids[i], note[i], Math.max(0, Math.min(1, z[i] / 5)), lu[i], part[i], quelle[i])); } Collections.reverse(r); return r;
     }
-    /** For each image, the share of these words that can be read on it, from 0 to 1, allowing small reading errors. */
-    private float[] accord(List<String> q) {
-        float[] r = new float[n]; float total = 0;
-        for (String m : new LinkedHashSet<>(q)) {
-            float[] ici = new float[n]; int df = 0;
-            for (Map.Entry<String, BitSet> e : mots.entrySet()) { float w = proche(m, e.getKey()); if (w > 0) { BitSet b = e.getValue(); for (int i = b.nextSetBit(0); i >= 0; i = b.nextSetBit(i + 1)) { if (ici[i] == 0) df++; if (w > ici[i]) ici[i] = w; } } }
-            float idf = (float) Math.log(1 + (double) n / Math.max(1, df)); total += idf; if (df > 0) for (int i = 0; i < n; i++) r[i] += idf * ici[i];
+    /** For each image, the share of these words that can be read on it, from 0 to 1, allowing small reading errors. The words of the gallery are gone through only once, whatever the length of the sentence. */
+    private float[] accord(List<String> phrase) {
+        String[] q = new LinkedHashSet<>(phrase).toArray(new String[0]); float[] r = new float[n]; float[][] ici = new float[q.length][]; int[] df = new int[q.length]; long[] lettres = new long[q.length]; for (int k = 0; k < q.length; k++) lettres[k] = lettres(q[k]);
+        for (Map.Entry<String, BitSet> e : mots.entrySet()) {
+            String m = e.getKey(); long l = lettres(m);
+            for (int k = 0; k < q.length; k++) { float w = proche(q[k], lettres[k], m, l); if (w == 0) continue; if (ici[k] == null) ici[k] = new float[n]; float[] c = ici[k]; BitSet b = e.getValue(); for (int i = b.nextSetBit(0); i >= 0; i = b.nextSetBit(i + 1)) { if (c[i] == 0) df[k]++; if (w > c[i]) c[i] = w; } }
         }
+        float total = 0; for (int k = 0; k < q.length; k++) { float idf = (float) Math.log(1 + (double) n / Math.max(1, df[k])); total += idf; if (df[k] > 0) for (int i = 0; i < n; i++) r[i] += idf * ici[k][i]; }
         if (total > 0) for (int i = 0; i < n; i++) r[i] /= total; return r;
     }
-    static float proche(String q, String m) {
-        if (q.equals(m)) return 1; int a = q.length(), b = m.length(); if (a < 3) return 0; if (b > a && m.startsWith(q)) return .8f;
-        int max = a < 4 ? 0 : a < 8 ? 1 : 2; if (max == 0 || Math.abs(a - b) > max) return 0;
+    /** The letters of a word, one bit each. Two letters may share a bit: that only lets more words through to the full comparison. */
+    private static long lettres(String m) { long r = 0; for (int i = 0; i < m.length(); i++) r |= 1L << m.charAt(i); return r; }
+    static float proche(String q, String m) { return proche(q, lettres(q), m, lettres(m)); }
+    private static float proche(String q, long x, String m, long y) {
+        // Each error brings at most one letter that the other word does not have: this rules out most words without comparing them.
+        int a = q.length(), max = a < 4 ? 0 : a < 8 ? 1 : 2; if (Long.bitCount(x & ~y) > max) return 0;
+        if (q.equals(m)) return 1; int b = m.length(); if (a < 3) return 0; if (b > a && m.startsWith(q)) return .8f;
+        if (max == 0 || Math.abs(a - b) > max || Long.bitCount(y & ~x) > max) return 0;
         int[] p = new int[b + 1], c = new int[b + 1]; for (int j = 0; j <= b; j++) p[j] = j;
-        for (int i = 1; i <= a; i++) { c[0] = i; int mini = i; for (int j = 1; j <= b; j++) { c[j] = Math.min(Math.min(c[j - 1], p[j]) + 1, p[j - 1] + (q.charAt(i - 1) == m.charAt(j - 1) ? 0 : 1)); mini = Math.min(mini, c[j]); } if (mini > max) return 0; int[] x = p; p = c; c = x; }
+        for (int i = 1; i <= a; i++) { c[0] = i; int mini = i; for (int j = 1; j <= b; j++) { c[j] = Math.min(Math.min(c[j - 1], p[j]) + 1, p[j - 1] + (q.charAt(i - 1) == m.charAt(j - 1) ? 0 : 1)); mini = Math.min(mini, c[j]); } if (mini > max) return 0; int[] t = p; p = c; c = t; }
         return p[b] <= max ? .6f : 0;
     }
 }

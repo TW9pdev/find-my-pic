@@ -15,7 +15,8 @@ final class Garde {
     static final int OUVRIR = 0, TEXTE = 1;
     /** Pixels allowed for camera formats (more than any phone camera takes), then for the others, which often have to be opened in full. */
     static final long PHOTO = 250_000_000, AUTRE = 100_000_000; private static final Set<String> PHOTOS = new HashSet<>(Arrays.asList("image/jpeg", "image/heic", "image/heif", "image/x-adobe-dng"));
-    static boolean demesuree(int l, int h, String type) { return (long) l * h > (PHOTOS.contains(type) ? PHOTO : AUTRE); }
+    /** A size that cannot be read counts as oversized. */
+    static boolean demesuree(int l, int h, String type) { return l <= 0 || h <= 0 || (long) l * h > (PHOTOS.contains(type) ? PHOTO : AUTRE); }
 
     private final File cours, liste; private final long[] ids = {-1, -1}; private final Set<Long> echecs = new TreeSet<>();
     /** Pictures that failed twice, to be given up by the next analysis. */
